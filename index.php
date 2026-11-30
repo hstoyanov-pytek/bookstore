@@ -110,7 +110,7 @@ if($authServices->isLoggedIn() && ($_SESSION['role'] === "admin" || $_SESSION['r
         $router->add("GET", '/admin/genres', [$adminController, 'displayAllGenres']);
         $router->add("GET", '/admin/languages', [$adminController, 'displayAllLanguages']);
         $router->add("GET", '/admin/publishers', [$adminController, 'displayAllPublishers']);
-        $router->add("POST", '/admin/edit', [$adminController, 'editBookEntry']);
+        $router->add("POST", '/admin/edit', [$adminController, 'editValidator']);
         $router->add("POST", '/admin/create', [$adminController, 'createBookEntry']);
     }
 

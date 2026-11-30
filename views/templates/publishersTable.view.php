@@ -1,5 +1,4 @@
-<h3>Editing publisher: <?php echo e($publisher);?></h3>
-
+<?php require_once $_SERVER['DOCUMENT_ROOT'] . "/views/templates/editFilter.view.php"?>
 
 <table>
     <tr>

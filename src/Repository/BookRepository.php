@@ -390,12 +390,7 @@ class BookRepository
 
     public function getAvailableBooksCountByGenre(string $genre) : int
     {
-        $whereGenre = $this->database->createParams(cols:['name'], values: [$genre], operators: ['=']);
-        $foundGenre = $this->database::$select
-            ->select()
-            ->from("genres")
-            ->where($whereGenre)
-            ->getResult(GenresModel::class);
+        $foundGenre = $this->fetchGenreByName($genre);
 
         $whereParams = $this->database->createParams(
           cols:["book.available", "book_genres.genres_id"],
@@ -418,12 +413,7 @@ class BookRepository
 
     public function getAllBooksCountByGenre(string $genre) : int
     {
-        $whereGenre = $this->database->createParams(cols:['name'], values: [$genre], operators: ['=']);
-        $foundGenre = $this->database::$select
-            ->select()
-            ->from("genres")
-            ->where($whereGenre)
-            ->getResult(GenresModel::class);
+        $foundGenre = $this->fetchGenreByName($genre);
 
         $whereParams = $this->database->createParams(
           cols:["book_genres.genres_id"],
@@ -446,12 +436,7 @@ class BookRepository
 
     public function fetchBooksByGenre(string $genre, int $page, int $limit) : array
     {
-        $whereGenre = $this->database->createParams(cols:["name"], values:[$genre], operators:["="]);
-        $foundGenre = $this->database::$select
-            ->select()
-            ->from("genres")
-            ->where($whereGenre)
-            ->getResult(GenresModel::class);
+        $foundGenre = $this->fetchGenreByName($genre);
 
         $whereParams = $this->database->createParams(cols:["genres.id"], alias:["genreId"], values:[$foundGenre->id], operators:["="]);
 
@@ -534,6 +519,31 @@ class BookRepository
         return $results;
     }
 
+    private function fetchGenreByName(string $name) : object
+    {
+        $whereGenre = $this->database->createParams(cols:["name"], values:[$name], operators:["="]);
+
+        $result = $this->database::$select
+            ->select()
+            ->from("genres")
+            ->where($whereGenre)
+            ->getResult(GenresModel::class);
+
+            return $result;
+    }
+
+    public function updateGenre(string $genreName ,string $newName) : void
+    {
+        $foundGenre = $this->fetchGenreByName($genreName);
+
+        $whereGenre = $this->database->createParams(cols:['id'], values:[$foundGenre->id], operators:["="]);
+
+        $this->database::$update
+            ->update("genres")
+            ->set(array(['col' => 'name', 'value' => $newName]))
+            ->where($whereGenre)
+            ->exec();
+    }
 
     // ============================================= Authors =================================================
 
@@ -557,12 +567,7 @@ class BookRepository
 
     public function fetchAvailableBooksByAuthor(string $authorName, int $page, int $limit) : array
     {
-        $whereAuthor = $this->database->createParams(cols:["name"],values:[$authorName],operators:["="]);
-        $foundAuthor = $this->database::$select
-            ->select()
-            ->from("author")
-            ->where($whereAuthor)
-            ->getResult(AuthorModel::class);
+        $foundAuthor = $this->fetchAuthorByName($authorName);
 
         $whereParams = $this->database->createParams(cols:["book_author.author_id"],alias:["authorId"], values:[$foundAuthor->id],operators:["="]);
         $filteredResults = $this->fetchAvailableByPageWhere($whereParams, $page, $limit);
@@ -572,12 +577,7 @@ class BookRepository
 
     public function getAvailableBooksCountByAuthor(string $author) : int
     {
-        $whereAuthor = $this->database->createParams(cols:["name"], values: [$author], operators: ["="]);
-        $foundAuthor = $this->database::$select
-            ->select()
-            ->from("author")
-            ->where($whereAuthor)
-            ->getResult(AuthorModel::class);
+        $foundAuthor = $this->fetchAuthorByName($author);
 
         $whereParams = $this->database->createParams(
             cols:["book.available", "book_author.author_id"],
@@ -600,12 +600,7 @@ class BookRepository
 
     public function getAllBooksCountByAuthor(string $author): int
     {
-        $whereAuthor = $this->database->createParams(cols:["name"], values: [$author], operators: ["="]);
-        $foundAuthor = $this->database::$select
-            ->select()
-            ->from("author")
-            ->where($whereAuthor)
-            ->getResult(AuthorModel::class);
+        $foundAuthor = $this->fetchAuthorByName($author);
 
         $whereParams = $this->database->createParams(
             cols:["book_author.author_id"],
@@ -629,12 +624,7 @@ class BookRepository
 
     public function fetchBooksByAuthor(string $author, int $page, int $limit) : array
     {
-        $whereAuthor = $this->database->createParams(cols: ["name"], values:[$author], operators:["="]);
-        $foundAuthor = $this->database::$select
-            ->select()
-            ->from("author")
-            ->where($whereAuthor)
-            ->getResult(AuthorModel::class);
+        $foundAuthor = $this->fetchAuthorByName($author);
 
         $whereParams = $this->database->createParams(cols:["author.id"], alias:["authorId"], values:[$foundAuthor->id], operators:["="]);
         $filteredResults = $this->getBooksWhere($whereParams, $page, $limit);
@@ -699,7 +689,7 @@ class BookRepository
             values: ['author.id', 1],
             skip: [1, 0],
             operators:["=", "="]);
-        
+
         $results = $this->database::$select
             ->select(array(['cols' => 'author.name', 'alias' => 'name']))
             ->startSubQuery()
@@ -713,6 +703,32 @@ class BookRepository
             ->from("author")
             ->getResults(FilterModel::class);
         return $results;
+    }
+
+    private function fetchAuthorByName(string $name) : object
+    {
+        $whereAuthor = $this->database->createParams(cols: ['name'], values:[$name], operators:["="]);
+
+        $result = $this->database::$select
+            ->select()
+            ->from("author")
+            ->where($whereAuthor)
+            ->getResult(AuthorModel::class);
+
+        return $result;
+    }
+
+    public function updateAuthor(string $authorName ,string $newName) : void
+    {
+        $foundAuthor = $this->fetchAuthorByName($authorName);
+
+        $whereAuthor = $this->database->createParams(cols:['id'], values:[$foundAuthor->id], operators:["="]);
+
+        $this->database::$update
+            ->update("author")
+            ->set(array(['col' => 'name', 'value' => $newName]))
+            ->where($whereAuthor)
+            ->exec();
     }
 
     // ============================================= Languages =================================================
@@ -737,12 +753,7 @@ class BookRepository
 
     public function fetchAvailableBooksByLanguage(string $language, int $page, int $limit) : array
     {
-        $whereLanguage = $this->database->createParams(cols:["name"], values:[$language], operators:["="]);
-        $foundLanguage = $this->database::$select
-            ->select()
-            ->from("languages")
-            ->where($whereLanguage)
-            ->getResult(LanguagesModel::class);
+        $foundLanguage = $this->fetchLanguageByName($language);
 
         $whereParams = $this->database->createParams(cols:["book_languages.languages_id"], alias:["languageId"], values:[$foundLanguage->id], operators:["="]);
 
@@ -752,12 +763,7 @@ class BookRepository
 
     public function getAvailableBooksCountByLanguage(string $language) : int
     {
-        $whereLanguage = $this->database->createParams(cols:["name"], values:[$language], operators:["="]);
-        $foundLanguage = $this->database::$select
-            ->select()
-            ->from("languages")
-            ->where($whereLanguage)
-            ->getResult(LanguagesModel::class);
+        $foundLanguage = $this->fetchLanguageByName($language);
 
         $whereParams = $this->database->createParams(
             cols:["book.available", "book_languages.languages_id"],
@@ -780,12 +786,7 @@ class BookRepository
 
     public function getAllBooksCountByLanguage(string $language) : int
     {
-        $whereLanguage = $this->database->createParams(cols:["name"], values:[$language], operators:["="]);
-        $foundLanguage = $this->database::$select
-            ->select()
-            ->from("languages")
-            ->where($whereLanguage)
-            ->getResult(LanguagesModel::class);
+        $foundLanguage = $this->fetchLanguageByName($language);
 
         $whereParams = $this->database->createParams(
             cols:["book_languages.languages_id"],
@@ -808,13 +809,7 @@ class BookRepository
 
     public function fetchBooksByLanguage(string $language, int $page, int $limit) : array
     {
-        $whereLanguage = $this->database->createParams(cols:["name"], values:[$language], operators:["="]);
-        $foundLanguage = $this->database::$select
-            ->select()
-            ->from("languages")
-            ->where($whereLanguage)
-            ->getResult(LanguagesModel::class);
-
+        $foundLanguage = $this->fetchLanguageByName($language);
         $whereParams = $this->database->createParams(cols:["languages.id"], alias:["languageId"], values:[$foundLanguage->id], operators:["="]);
 
         $filteredResults = $this->getBooksWhere($whereParams, $page, $limit);
@@ -893,6 +888,33 @@ class BookRepository
             ->getResults(FilterModel::class);
         return $results;
     }
+
+    private function fetchLanguageByName(string $name) : object
+    {
+        $whereLanguage = $this->database->createParams(cols:["name"], values:[$name], operators:["="]);
+
+        $result = $this->database::$select
+            ->select()
+            ->from("languages")
+            ->where($whereLanguage)
+            ->getResult(LanguagesModel::class);
+
+            return $result;
+    }
+
+    public function updateLanguage(string $languageName ,string $newName) : void
+    {
+        $foundLanguage = $this->fetchLanguageByName($languageName);
+
+        $whereLanguage = $this->database->createParams(cols:['id'], values:[$foundLanguage->id], operators:["="]);
+
+        $this->database::$update
+            ->update("languages")
+            ->set(array(['col' => 'name', 'value' => $newName]))
+            ->where($whereLanguage)
+            ->exec();
+    }
+
     // ============================================= Publishers =================================================
 
     public function fetchAllPublishers() : array
@@ -915,12 +937,7 @@ class BookRepository
 
     public function fetchAvailableBooksByPublisher(string $publisher, int $page, int $limit) : array
     {
-        $wherePublisher = $this->database->createParams(cols:["name"], values:[$publisher], operators:["="]);
-        $foundPublisher = $this->database::$select
-            ->select()
-            ->from("publisher")
-            ->where($wherePublisher)
-            ->getResult(PublisherModel::class);
+        $foundPublisher = $this->fetchPublisherByName($publisher);
 
         $whereParams = $this->database->createParams(cols:["publisher.id"], alias:["publisherId"], values:[$foundPublisher->id], operators:["="]);
 
@@ -931,13 +948,7 @@ class BookRepository
 
     public function getAvailableBooksCountByPublisher(string $publisher) : int
     {
-        $wherePublisher = $this->database->createParams(cols:["name"], values: [$publisher], operators: ["="]);
-
-        $foundPublisher = $this->database::$select
-            ->select()
-            ->from("publisher")
-            ->where($wherePublisher)
-            ->getResult(PublisherModel::class);
+        $foundPublisher = $this->fetchPublisherByName($publisher);
 
         $whereParams = $this->database->createParams(
             cols:["book.available", "book.publisher_id"],
@@ -959,13 +970,7 @@ class BookRepository
 
     public function getAllBooksCountByPublisher(string $publisher) : int
     {
-        $wherePublisher = $this->database->createParams(cols:["name"], values: [$publisher], operators: ["="]);
-
-        $foundPublisher = $this->database::$select
-            ->select()
-            ->from("publisher")
-            ->where($wherePublisher)
-            ->getResult(PublisherModel::class);
+        $foundPublisher = $this->fetchPublisherByName($publisher);
 
         $whereParams = $this->database->createParams(
             cols:["book.publisher_id"],
@@ -987,12 +992,7 @@ class BookRepository
 
     public function fetchBooksByPublisher(string $publisher, int $page, int $limit) : array
     {
-        $wherePublisher = $this->database->createParams(cols: ["name"], values:[$publisher], operators:["="]);
-        $foundPublisher = $this->database::$select
-            ->select()
-            ->from("publisher")
-            ->where($wherePublisher)
-            ->getResult(PublisherModel::class);
+        $foundPublisher = $this->fetchPublisherByName($publisher);
 
         $whereParams = $this->database->createParams(cols:["publisher_id"], alias: ["publisherId"], values:[$foundPublisher->id], operators:["="]);
         $filteredResults = $this->getBooksWhere($whereParams, $page, $limit);
@@ -1071,6 +1071,30 @@ class BookRepository
         return $results;
     }
 
+    private function fetchPublisherByName(string $name) : object
+    {
+        $wherePublisher = $this->database->createParams(cols: ["name"], values:[$name], operators:["="]);
+        $result = $this->database::$select
+            ->select()
+            ->from("publisher")
+            ->where($wherePublisher)
+            ->getResult(PublisherModel::class);
+
+        return $result;
+    }
+
+    public function updatePublisher(string $publisher, string $newName)
+    {
+        $foundPublisher = $this->fetchPublisherByName($publisher);
+
+        $wherePublisher = $this->database->createParams(cols:['id'], values:[$foundPublisher->id], operators:["="]);
+
+        $this->database::$update
+            ->update("publisher")
+            ->set(array(['col' => 'name', 'value' => $newName]))
+            ->where($wherePublisher)
+            ->exec();
+    }
 
     // ============================================= All Books =================================================
     public function getAvailableBooksCount() : int
@@ -1323,7 +1347,7 @@ class BookRepository
 
         return $results;
     }
-    
+
 //SELECT
 //book.id as book_id,
 //book.title as book_title,

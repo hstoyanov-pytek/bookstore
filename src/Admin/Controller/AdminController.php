@@ -63,14 +63,18 @@ class AdminController extends BaseAdminController
         $author = @(string)($_GET['author']) ?? "";
         if(!empty($author))
         {
-            $this->displayBooksByAuthor($author, $page, RESULTS_DISPLAYED_ON_PAGE);
+            $additionalParams = array(
+                'editFilter' => @$_GET['editFilter'] ?? 0
+            );
+
+            $this->displayBooksByAuthor($author, $page, RESULTS_DISPLAYED_ON_PAGE, $additionalParams);
             return;
         }
 
         parent::displayAllAuthors();
     }
 
-    public function displayBooksByAuthor(string $author, int $page, int $limit) : void
+    public function displayBooksByAuthor(string $author, int $page, int $limit, array $additionalParams = array()) : void
     {
         $entriesCount = $this->bookRepository->getAllBooksCountByAuthor($author);
         $totalPages = ceil($entriesCount / RESULTS_DISPLAYED_ON_PAGE);
@@ -82,10 +86,15 @@ class AdminController extends BaseAdminController
         $results = $this->bookRepository->fetchBooksByAuthor($author, $page, $limit);
 
         $this->render("../templates/authorsTable",array_merge(
+            $additionalParams,
             $paginationArray,
             array(
+                'rawFilters' => array(),
                 'slug' => "authors",
-                'author' => $author,
+                'subject' => array(
+                    'type' => 'author',
+                    'value' => $author
+                ),
                 'results' => $results
             )
         ));
@@ -98,14 +107,18 @@ class AdminController extends BaseAdminController
 
         if(!empty($genre))
         {
-            $this->displayBooksByGenre($genre, $page, RESULTS_DISPLAYED_ON_PAGE);
+            $additionalParams = array(
+                'editFilter' => @$_GET['editFilter'] ?? 0
+            );
+
+            $this->displayBooksByGenre($genre, $page, RESULTS_DISPLAYED_ON_PAGE, $additionalParams);
             return;
         }
 
         parent::displayAllGenres();
     }
 
-    public function displayBooksByGenre(string $genre, int $page, int $limit) : void
+    public function displayBooksByGenre(string $genre, int $page, int $limit, array $additionalParams = array()) : void
     {
         $entriesCount = $this->bookRepository->getAllBooksCountByGenre($genre);
         $totalPages = ceil($entriesCount / RESULTS_DISPLAYED_ON_PAGE);
@@ -117,10 +130,15 @@ class AdminController extends BaseAdminController
         $results = $this->bookRepository->fetchBooksByGenre($genre, $page, $limit);
 
         $this->render("../templates/genresTable",array_merge(
+            $additionalParams,
             $paginationArray,
             array(
+                'rawFilters' => array(),
                 'slug' => "genres",
-                'genre' => $genre,
+                'subject' => array(
+                    'type' => 'genre',
+                    'value' => $genre
+                ),
                 'results' => $results
             )
         ));
@@ -133,13 +151,17 @@ class AdminController extends BaseAdminController
 
         if(!empty($language))
         {
-            $this->displayBooksByLanguage($language, $page, RESULTS_DISPLAYED_ON_PAGE);
+            $additionalParams = array(
+                'editFilter' => @$_GET['editFilter'] ?? 0
+            );
+
+            $this->displayBooksByLanguage($language, $page, RESULTS_DISPLAYED_ON_PAGE, $additionalParams);
         }
 
         parent::displayAllLanguages();
     }
 
-    public function displayBooksByLanguage(string $language, int $page, int $limit) : void
+    public function displayBooksByLanguage(string $language, int $page, int $limit, array $additionalParams = array()) : void
     {
         $entriesCount = $this->bookRepository->getAllBooksCountByLanguage($language);
         $totalPages = ceil($entriesCount / RESULTS_DISPLAYED_ON_PAGE);
@@ -151,10 +173,15 @@ class AdminController extends BaseAdminController
         $results = $this->bookRepository->fetchBooksByLanguage($language, $page, $limit);
 
         $this->render("../templates/languagesTable",array_merge(
+            $additionalParams,
             $paginationArray,
             array(
+                'rawFilters' => array(),
                 'slug' => "languages",
-                'language' => $language,
+                'subject' => array(
+                    'type' => 'language',
+                    'value' => $language
+                ),
                 'results' => $results
             )
         ));
@@ -167,14 +194,18 @@ class AdminController extends BaseAdminController
 
         if(!empty($publisher))
         {
-            $this->displayBooksByPublisher($publisher, $page, RESULTS_DISPLAYED_ON_PAGE);
+            $additionalParams = array(
+                'editFilter' => @$_GET['editFilter'] ?? 0
+            );
+
+            $this->displayBooksByPublisher($publisher, $page, RESULTS_DISPLAYED_ON_PAGE, $additionalParams);
             return;
         }
 
         parent::displayAllPublishers();
     }
 
-    public function displayBooksByPublisher(string $publisher, int $page, int $limit) : void
+    public function displayBooksByPublisher(string $publisher, int $page, int $limit, array $additionalParams = array()) : void
     {
         $entriesCount = $this->bookRepository->getAllBooksCountByPublisher($publisher);
         $totalPages = ceil($entriesCount / RESULTS_DISPLAYED_ON_PAGE);
@@ -186,10 +217,15 @@ class AdminController extends BaseAdminController
         $results = $this->bookRepository->fetchBooksByPublisher($publisher, $page, $limit);
 
         $this->render("../templates/publishersTable",array_merge(
+            $additionalParams,
             $paginationArray,
             array(
+                'rawFilters' => array(),
                 'slug' => "publishers",
-                'publisher' => $publisher,
+                'subject' => array(
+                    'type' => 'publisher',
+                    'value' => $publisher
+                ),
                 'results' => $results
             )
         ));
@@ -226,7 +262,7 @@ class AdminController extends BaseAdminController
             $rawFilters = $_POST;
 
             $filters = $this->processFilters($rawFilters);
-            
+
             $page = @($_GET['page']) ?? 1;
             $entriesCount = $this->bookRepository->getAllBooksCount();
             $totalPages = ceil($entriesCount / RESULTS_DISPLAYED_ON_PAGE);
@@ -296,6 +332,58 @@ class AdminController extends BaseAdminController
             'languages' => $languages
         ]);
     }
+
+    public function editValidator() : void
+    {
+        if(!empty(@$_GET['book_id']) && !empty(@$_GET['nav']))
+        {
+            $this->editBookEntry();
+        }
+
+        if(!empty(@$_GET['editFilter']))
+        {
+            $this->editFilter();
+        }
+    }
+
+    public function editFilter() : void
+    {
+        if(!empty($_POST))
+        {
+            $result = null;
+
+            match($_POST['subjectType'])
+            {
+                "author" => $this->editFilterAuthor($_POST['oldSubjectValue'], $_POST['newSubjectValue']),
+                "publisher" => $this->editFilterPublisher($_POST['oldSubjectValue'], $_POST['newSubjectValue']),
+                "genre" => $this->editFilterGenre($_POST['oldSubjectValue'], $_POST['newSubjectValue']),
+                "language" => $this->editFilterLanguage($_POST['oldSubjectValue'], $_POST['newSubjectValue']),
+            };
+
+            header("Location: /admin/" . $_POST['slug'] . "?" . http_build_query([$_POST['subjectType'] => $_POST['newSubjectValue']]));
+        }
+    }
+
+    public function editFilterAuthor(string $oldName, string $newName) : void
+    {
+        $this->bookRepository->updateAuthor($oldName, $newName);
+    }
+
+    public function editFilterPublisher(string $oldName, string $newName) : void
+    {
+        $this->bookRepository->updatePublisher($oldName, $newName);
+    }
+
+    public function editFilterGenre(string $oldName, string $newName) : void
+    {
+        $this->bookRepository->updateGenre($oldName, $newName);
+    }
+
+    public function editFilterLanguage(string $oldName, string $newName) : void
+    {
+        $this->bookRepository->updateLanguage($oldName, $newName);
+    }
+
 
     public function editBookEntry() : void
     {

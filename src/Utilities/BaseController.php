@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Utilities;
 
 use \App\Utilities\AuthService;
@@ -8,7 +7,7 @@ use \App\Utilities\StaticHelpers;
 abstract class BaseController
 {
     protected bool $displayFilters = false;
-    
+
     public function __construct(
         protected \App\Repository\BookRepository $bookRepository,
         protected AuthService $authService,
@@ -61,10 +60,13 @@ abstract class BaseController
         $authors = $this->bookRepository->fetchAllAuthorsByPage($page, RESULTS_DISPLAYED_ON_PAGE);
         $this->displayNavigation("authors", array_merge(
             $paginationArray,
-            array('authors' => $authors)
+            array(
+                'rawFilters' => array(),
+                'authors' => $authors
+            )
         ));
     }
-    public function displayBooksByAuthor(string $author, int $page, int $limit) : void
+    public function displayBooksByAuthor(string $author, int $page, int $limit, array $additionalParams = array()) : void
     {
         $entriesCount = $this->bookRepository->getAvailableBooksCountByAuthor($author);
         $totalPages = ceil($entriesCount / RESULTS_DISPLAYED_ON_PAGE);
@@ -81,6 +83,7 @@ abstract class BaseController
             array_merge(
                 $paginationArray,
                 array(
+                    'rawFilters' => array(),
                     'filter' => 'author',
                     'name' => $author,
                     'results' => $results
@@ -134,6 +137,7 @@ abstract class BaseController
         array_merge(
             $paginationArray,
             array(
+                'rawFilters' => array(),
                 'filter' => 'genre',
                 'name' => $genre,
                 'results' => $results
@@ -189,6 +193,7 @@ abstract class BaseController
         $this->render("../templates/booksGallery", array_merge(
             $paginationArray,
             array(
+                'rawFilters' => array(),
                 'filter' => 'language',
                 'name' => $language,
                 'results' => $results
@@ -243,6 +248,7 @@ abstract class BaseController
         $this->render("../templates/booksGallery", array_merge(
             $paginationArray,
             array(
+                'rawFilters' => array(),
                 'filter' => 'publisher',
                 'name' => $publisher,
                 'results' => $results
