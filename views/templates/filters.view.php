@@ -1,6 +1,3 @@
-<?php
-    var_dump($rawFilters);
-?>
 <form method="POST" action="<?php if($_SESSION['permissions'] > 100) echo e("/admin") ;?>/filter">
     <input type="submit" value="Filter">
     <a href="/">Clear</a>
