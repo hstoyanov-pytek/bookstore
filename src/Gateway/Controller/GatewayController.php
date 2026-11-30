@@ -86,4 +86,40 @@ class GatewayController extends BaseGatewayController
             'errors' => $errors
         ]);
     }
+
+    public function changePassword() : void
+    {
+        $errors = array();
+        if(!$this->authService->isLoggedIn())
+        {
+            header("/");
+            return;
+        }
+        if(!empty($_POST))
+        {
+            if(!empty($_POST['oldPassword']) && !empty($_POST['newPassword']) && !empty($_POST['repeatPassword']))
+            {
+                if($this->authService->checkPassword($_SESSION['userId'], $_POST['oldPassword'], $errors))
+                {
+                    if($_POST['newPassword'] === $_POST['repeatPassword'])
+                    {
+                        $this->authService->updatePassword($_SESSION['userId'], $_POST['newPassword']);
+                    }
+                    else
+                    {
+                        $errors = ["Passwords didn't match!"];
+                    }
+                }
+            }
+            else
+            {
+                $errors = ['Please fill all the fields'];
+            }
+
+        }
+
+        $this->render("changePassword", [
+            'errors' => $errors
+        ]);
+    }
 }

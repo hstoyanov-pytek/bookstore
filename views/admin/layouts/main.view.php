@@ -23,6 +23,7 @@
             </nav>
             <hr>
             <a href="/">Preview as User</a>
+            <a href="/changePassword">Change password</a>
             <a href="/logout">Logout</a>
             <hr>
             <?php require_once $_SERVER['DOCUMENT_ROOT'] . FILTERS_PATH; ?>

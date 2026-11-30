@@ -144,4 +144,71 @@ class AuthService
 
         return true;
     }
+
+    public function checkPassword(int $userId, string $password, array &$errors) : bool
+    {
+        if(empty($password))
+        {
+            $errors = ["Password is empty"];
+            return false;
+        }
+        if(mb_strlen($password) < 10)
+        {
+            $errors[] = "Password should be at least 10 characters!";
+            return false;
+        }
+        $whereUser = $this->database->createParams(cols:['users.id'], alias:["userID"], values:[$userId], operators:["="]);
+        $selectParams = $this->database->createSelectParams(
+            cols:[
+                'users.id',
+                'users.email',
+                'users.password',
+                'users.name',
+                'roles.name',
+                'roles.rwd'
+            ],
+            alias: [
+                'user_id',
+                'user_email',
+                'user_password',
+                'user_name',
+                'user_role',
+                'user_rwd'
+            ]
+        );
+        $foundUser = $this->database::$select
+            ->select($selectParams)
+            ->from("users")
+            ->innerJoin("users_roles", "users_roles.users_id = users.id")
+            ->innerJoin("roles", "users_roles.roles_id = roles.id")
+            ->where($whereUser)
+            ->getResult(UserDetailsDTO::class);
+
+        if(empty($foundUser))
+        {
+            $errors = ["Incorrect password"];
+            return false;
+        }
+
+        if(password_verify($password, $foundUser->user_password))
+        {
+            return true;
+        }
+
+        $errors = ["Incorrect password"];
+        return false;
+    }
+
+    public function updatePassword(int $userId, string $newPassword) : void
+    {
+        $whereUser = $this->database->createParams(cols:['id'], values:[$userId], operators:["="]);
+
+        $newPwdHash = password_hash($newPassword, PASSWORD_DEFAULT);
+
+        $this->database::$update
+            ->update('users')
+            ->set(array(['col' => "password", 'value' => $newPwdHash]))
+            ->where($whereUser)
+            ->exec();
+    }
 }

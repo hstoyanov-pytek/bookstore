@@ -26,6 +26,7 @@
                 <a href="/login">Login</a>
                 <a href="/register">Register</a>
             <?php else: ?>
+                <a href="/changePassword">Change Password</a>
                 <a href="/logout">Logout</a>
             <?php endif; ?>
             <hr>

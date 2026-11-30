@@ -410,6 +410,7 @@ class AdminController extends BaseAdminController
         $roles = $this->userRepository->fetchRoles();
 
         parent::render("pages/editUser", [
+            'rawFilters' => array(),
             'user' => $user,
             'roles' => $roles
         ]);

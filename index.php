@@ -92,6 +92,8 @@ $router->add("GET", '/logout', [$gatewayController, 'logout']);
 $router->add("GET", '/register', [$gatewayController, 'register']);
 $router->add("POST", '/register', [$gatewayController, 'register']);
 $router->add("POST", '/login', [$gatewayController, 'login']);
+$router->add("GET", '/changePassword', [$gatewayController, 'changePassword']);
+$router->add("POST", '/changePassword', [$gatewayController, 'changePassword']);
 
 if($authServices->isLoggedIn() && ($_SESSION['role'] === "admin" || $_SESSION['role'] === "editor"))
 {
