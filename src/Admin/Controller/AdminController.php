@@ -89,7 +89,9 @@ class AdminController extends BaseAdminController
             $additionalParams,
             $paginationArray,
             array(
-                'rawFilters' => array(),
+                'rawFilters' => array(
+                    'author' => $author
+                ),
                 'slug' => "authors",
                 'subject' => array(
                     'type' => 'author',
@@ -133,7 +135,9 @@ class AdminController extends BaseAdminController
             $additionalParams,
             $paginationArray,
             array(
-                'rawFilters' => array(),
+                'rawFilters' => array(
+                    'genres' => $genre
+                ),
                 'slug' => "genres",
                 'subject' => array(
                     'type' => 'genre',
@@ -176,7 +180,9 @@ class AdminController extends BaseAdminController
             $additionalParams,
             $paginationArray,
             array(
-                'rawFilters' => array(),
+                'rawFilters' => array(
+                    'languages' => $language
+                ),
                 'slug' => "languages",
                 'subject' => array(
                     'type' => 'language',
@@ -220,7 +226,9 @@ class AdminController extends BaseAdminController
             $additionalParams,
             $paginationArray,
             array(
-                'rawFilters' => array(),
+                'rawFilters' => array(
+                    'publisher' => $publisher
+                ),
                 'slug' => "publishers",
                 'subject' => array(
                     'type' => 'publisher',

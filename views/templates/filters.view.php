@@ -1,3 +1,6 @@
+<?php
+    var_dump($rawFilters);
+?>
 <form method="POST" action="<?php if($_SESSION['permissions'] > 100) echo e("/admin") ;?>/filter">
     <input type="submit" value="Filter">
     <a href="/">Clear</a>
@@ -5,13 +8,13 @@
     <div class="filter">
         <ul class="no-bullets">
             <?php foreach($this->filterAuthors as $i => $author):?>
-                <?php if($author->count > 0):?>
+                <?php if($author->count > 0 || $_SESSION['permissions'] > 100):?>
                 <li>
                     <?php $name = "author" . e($i);?>
                     <input type="checkbox"
                            name="<?php echo e($name); ?>"
                            value="<?php echo e($author->name); ?>"
-                            <?php if(array_key_exists($name, $rawFilters)): ?> checked  <?php endif; ?>/>
+                            <?php if(array_key_exists($name, $rawFilters) || in_array($author->name, $rawFilters)): ?> checked  <?php endif; ?>/>
 
                     <label for="author<?php echo e($i)?>"><?php echo e($author->name);?> (<?php echo e($author->count);?>)</label>
                 </li>
@@ -23,13 +26,13 @@
     <div class="filter">
     <ul class="no-bullets">
         <?php foreach($this->filterLanguages as $i => $language):?>
-            <?php if($language->count > 0):?>
+            <?php if($language->count > 0 || $_SESSION['permissions'] > 100):?>
             <li>
                 <?php $name = "language" . e($i);?>
                 <input type="checkbox"
                        name="<?php echo e($name);?>"
                        value="<?php echo e($language->name); ?>"
-                        <?php if(array_key_exists($name, $rawFilters)): ?> checked  <?php endif; ?>/>
+                        <?php if(array_key_exists($name, $rawFilters)|| in_array($language->name, $rawFilters)): ?> checked  <?php endif; ?>/>
 
                 <label for="language<?php echo e($i);?>"><?php echo e($language->name);?> (<?php echo e($language->count);?>)</label>
             </li>
@@ -41,13 +44,13 @@
     <div class="filter">
     <ul class="no-bullets">
         <?php foreach($this->filterPublishers as $i => $publisher):?>
-            <?php if($publisher->count > 0):?>
+            <?php if($publisher->count > 0 || $_SESSION['permissions'] > 100):?>
             <li>
                 <?php $name = "publisher" . e($i);?>
                 <input type="checkbox"
                        name="<?php echo e($name); ?>"
                        value="<?php echo e($publisher->name); ?>"
-                        <?php if(array_key_exists($name, $rawFilters)): ?> checked  <?php endif; ?>/>
+                        <?php if(array_key_exists($name, $rawFilters)|| in_array($publisher->name, $rawFilters)): ?> checked  <?php endif; ?>/>
                 <label for="publisher<?php echo e($i);?>"><?php echo e($publisher->name);?> (<?php echo e($publisher->count);?>)</label>
             </li>
             <?php endif; ?>
@@ -58,13 +61,13 @@
     <div class="filter">
     <ul class="no-bullets">
         <?php foreach ($this->filterGenres as $i => $genre):?>
-            <?php if($genre->count > 0):?>
+            <?php if($genre->count > 0 || $_SESSION['permissions'] > 100):?>
             <li>
                 <?php $name = "genre" . e($i);?>
                 <input type="checkbox"
                        name="<?php echo e($name); ?>"
                        value="<?php echo e($genre->name); ?>"
-                        <?php if(array_key_exists($name, $rawFilters)): ?> checked  <?php endif; ?>/>
+                        <?php if(array_key_exists($name, $rawFilters)|| in_array($genre->name, $rawFilters)): ?> checked  <?php endif; ?>/>
                 <label for="genre<?php echo e($i);?>"><?php echo e($genre->name);?> (<?php echo e($genre->count);?>)</label>
             </li>
             <?php endif; ?>

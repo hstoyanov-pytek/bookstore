@@ -83,7 +83,9 @@ abstract class BaseController
             array_merge(
                 $paginationArray,
                 array(
-                    'rawFilters' => array(),
+                    'rawFilters' => array(
+                        'author' => $author
+                    ),
                     'filter' => 'author',
                     'name' => $author,
                     'results' => $results
@@ -137,7 +139,9 @@ abstract class BaseController
         array_merge(
             $paginationArray,
             array(
-                'rawFilters' => array(),
+                'rawFilters' => array(
+                    'genre' => $genre
+                ),
                 'filter' => 'genre',
                 'name' => $genre,
                 'results' => $results
@@ -193,7 +197,9 @@ abstract class BaseController
         $this->render("../templates/booksGallery", array_merge(
             $paginationArray,
             array(
-                'rawFilters' => array(),
+                'rawFilters' => array(
+                    'languages' => $language
+                ),
                 'filter' => 'language',
                 'name' => $language,
                 'results' => $results
@@ -248,7 +254,9 @@ abstract class BaseController
         $this->render("../templates/booksGallery", array_merge(
             $paginationArray,
             array(
-                'rawFilters' => array(),
+                'rawFilters' => array(
+                    'publisher' => $publisher
+                ),
                 'filter' => 'publisher',
                 'name' => $publisher,
                 'results' => $results

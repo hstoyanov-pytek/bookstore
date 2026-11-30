@@ -23,6 +23,8 @@ class BaseAdminController extends \App\Utilities\BaseController
     {
         parent::prepareFilters($this->filterAuthors, $this->filterLanguages, $this->filterPublishers, $this->filterGenres);
 
+        // var_dump($this->filterAuthors);
+        // die();
         extract($params);
 
         ob_start();

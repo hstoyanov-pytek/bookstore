@@ -21,7 +21,7 @@ class PagesController extends BaseFrontendController
             $page = empty($_GET['page']) ? 1 : @(int)($_GET['page']);
             $entriesCount = $this->bookRepository->getAllBooksCount();
             $totalPages = ceil($entriesCount / RESULTS_DISPLAYED_ON_PAGE);
-            
+
             $results = $this->bookRepository->fetchAvailableBooksByFilter($filters, $page, RESULTS_DISPLAYED_ON_PAGE);
 
             $paginationArray = StaticHelpers::createPaginationParams($page, $totalPages, [
@@ -74,8 +74,10 @@ class PagesController extends BaseFrontendController
             return;
         }
 
-        $this->displayPage("book", [
-            'result' => $result
-        ]);
+        $this->displayPage("book",
+            array(
+                'result' => $result
+            )
+        );
     }
 }

@@ -644,12 +644,12 @@ class BookRepository
         return $result->count;
     }
 
-    /// SELECT author.name as name ,
-    //(SELECT COUNT(*)
-    //FROM book_author
-    //WHERE book_author.author_id = author.id
-    //) as count
-    //FROM author;
+    // / SELECT author.name as name ,
+    // (SELECT COUNT(*)
+    // FROM book_author
+    // WHERE book_author.author_id = author.id
+    // ) as count
+    // FROM author;
     public function fetchAllBooksByAuthorFilter(): array
     {
         $whereParams = $this->database->createParams(
@@ -828,12 +828,12 @@ class BookRepository
         return $result->count;
     }
 
-//SELECT languages.name as name ,
-//(SELECT COUNT(*)
-//FROM book_languages
-//WHERE book_languages.languages_id = languages.id
-//) as count
-//FROM languages;
+// SELECT languages.name as name ,
+// (SELECT COUNT(*)
+// FROM book_languages
+// WHERE book_languages.languages_id = languages.id
+// ) as count
+// FROM languages;
     public function fetchAllBooksByLanguageFilter(): array
     {
         $whereParams = $this->database->createParams(
